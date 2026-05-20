@@ -1,0 +1,36 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 20% 0%, rgba(213, 155, 67, 0.16), transparent 28rem),
+    radial-gradient(circle at 86% 10%, rgba(99, 163, 255, 0.11), transparent 24rem),
+    #07090d;
+  color: #f4efe7;
+}
+
+::selection {
+  background: rgba(213, 155, 67, 0.38);
+}
+
+.ledger-scrollbar {
+  scrollbar-color: rgba(213, 155, 67, 0.55) rgba(255, 255, 255, 0.08);
+}
+
+.text-balance {
+  text-wrap: balance;
+}

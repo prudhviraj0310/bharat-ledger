@@ -1,0 +1,169 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum EvidenceTier {
+  official
+  audit
+  journalism
+  archive
+  public_discussion
+}
+
+enum ClaimLabel {
+  Verified
+  Misleading
+  Disputed
+  Context_Missing
+  False
+}
+
+enum PolicyStatus {
+  Active
+  Repealed
+  Partially_Implemented
+  Under_Review
+  Completed
+}
+
+model Source {
+  id          String       @id @default(cuid())
+  title       String
+  url         String       @unique
+  publisher   String
+  tier        EvidenceTier
+  lastChecked DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  citations Citation[]
+}
+
+model Citation {
+  id          String   @id @default(cuid())
+  sourceId    String
+  entityType  String
+  entityId    String
+  quote       String?
+  retrievedAt DateTime @default(now())
+  source      Source   @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+
+  @@index([entityType, entityId])
+}
+
+model TimelineEvent {
+  id                    String   @id
+  era                   String
+  year                  String
+  title                 String
+  context               String
+  causes                String[]
+  decisions             String[]
+  longTermImpact        String
+  economicConsequences  String
+  publicReactions       String
+  category              String
+  sourceRefs            Json
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+}
+
+model Policy {
+  id                    String       @id
+  title                 String
+  status                PolicyStatus
+  objective             String
+  manifestoPromise      String
+  implementationStatus  String
+  budgetAllocated       String
+  beneficiaries         String
+  audits                String[]
+  criticism             String[]
+  successMetrics        String[]
+  stateWiseImpact       Json
+  summary               String
+  updates               Json
+  sourceRefs            Json
+  createdAt             DateTime     @default(now())
+  updatedAt             DateTime     @updatedAt
+}
+
+model FactCheck {
+  id                 String     @id
+  claim              String
+  label              ClaimLabel
+  confidence         Float
+  evidenceSummary    String
+  opposingViewpoints String[]
+  sourceRefs         Json
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+}
+
+model ManifestoPromise {
+  id                String   @id
+  party             String
+  election          String
+  promise           String
+  status            String
+  fulfilledPercent  Int
+  governmentAction  String
+  publicResponse    String
+  evidenceRefs      Json
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model ArchiveDocument {
+  id          String   @id
+  title       String
+  type        String
+  year        String
+  summary     String
+  tags        String[]
+  sourceRefs  Json
+  contentHash String?
+  embeddingId String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model SentimentTopic {
+  id             String   @id
+  topic          String
+  trustScore     Int
+  sentiment      Int
+  region         String
+  concerns       String[]
+  discussionRefs Json
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model IndicatorSeries {
+  id        String   @id @default(cuid())
+  year      String
+  metric    String
+  value     Float
+  unit      String
+  region    String
+  sourceUrl String?
+  asOf      DateTime @default(now())
+
+  @@index([metric, region, year])
+}
+
+model AiAnswerAudit {
+  id                 String   @id @default(cuid())
+  question           String
+  answer             String
+  confidence         Float
+  sourceRefs         Json
+  opposingViewpoints String[]
+  createdAt          DateTime @default(now())
+}
